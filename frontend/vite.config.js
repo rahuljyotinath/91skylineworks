@@ -8,7 +8,13 @@ export default defineConfig({
     modulePreload: {
       resolveDependencies: (_filename, deps) =>
         deps.filter(
-          (dep) => !dep.includes('leaflet') && !dep.includes('HomePageBelowFold'),
+          (dep) =>
+            !dep.includes('leaflet') &&
+            !dep.includes('HomePageBelowFold') &&
+            !dep.includes('GtmLoader') &&
+            !dep.includes('ConsentBanner') &&
+            !dep.includes('CfWebAnalytics') &&
+            !dep.includes('FloatingContactFab'),
         ),
     },
     rollupOptions: {

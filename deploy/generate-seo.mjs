@@ -12,6 +12,7 @@ const root = path.join(__dirname, '..');
 const contentPath = path.join(root, 'backend/src/seed/content.json');
 const contentAsPath = path.join(root, 'backend/src/seed/content.as.json');
 const distDir = path.join(root, 'frontend/dist');
+const criticalCssPath = path.join(root, 'frontend/src/styles/critical.css');
 const siteUrl = 'https://91skylineworks.com';
 const ogImage = `${siteUrl}/images/logo.png`;
 
@@ -654,6 +655,33 @@ function buildHeroPreload() {
     <link rel="preload" href="/fonts/archivo-400.woff2" as="font" type="font/woff2" crossorigin />`;
 }
 
+let criticalCssInline = null;
+
+function buildCriticalStyleTag() {
+  if (criticalCssInline === null) {
+    if (!fs.existsSync(criticalCssPath)) {
+      criticalCssInline = '';
+      return '';
+    }
+    criticalCssInline = fs
+      .readFileSync(criticalCssPath, 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  if (!criticalCssInline) return '';
+  return `<style id="critical-css">${criticalCssInline}</style>`;
+}
+
+/** Non-blocking main bundle CSS (Vite default is render-blocking). */
+function asyncifyMainStylesheet(html) {
+  return html.replace(
+    /<link\s+rel="stylesheet"\s+crossorigin\s+href="(\/assets\/index-[^"]+\.css)"\s*\/?>/g,
+    `<link rel="preload" href="$1" as="style" onload="this.onload=null;this.rel='stylesheet'" crossorigin />
+    <noscript><link rel="stylesheet" href="$1" crossorigin /></noscript>`,
+  );
+}
+
 function buildHeroPrerender(route) {
   if (route !== '/') return '';
   const hero = content.hero;
@@ -770,11 +798,18 @@ function applySeoToHtml(html, route) {
 
   const seoBlock = buildSeoHead(route, safeTitle, safeDescription);
   const hideStyle = buildStaticContentHideStyle();
+  const criticalStyle = buildCriticalStyleTag();
   const perfBlock = `${buildHeroPreload()}\n    ${buildContentBootstrap()}`;
   if (out.includes('<!-- seo:injected -->')) {
-    out = out.replace('<!-- seo:injected -->', `${seoBlock}\n    ${hideStyle}\n    ${perfBlock}`);
+    out = out.replace(
+      '<!-- seo:injected -->',
+      `${criticalStyle}\n    ${seoBlock}\n    ${hideStyle}\n    ${perfBlock}`,
+    );
   } else {
-    out = out.replace('</head>', `    ${seoBlock}\n    ${hideStyle}\n    ${perfBlock}\n  </head>`);
+    out = out.replace(
+      '</head>',
+      `    ${criticalStyle}\n    ${seoBlock}\n    ${hideStyle}\n    ${perfBlock}\n  </head>`,
+    );
   }
 
   const article = buildStaticArticle(route);
@@ -789,7 +824,16 @@ function applySeoToHtml(html, route) {
     out = out.replace('<div id="root">', `${heroPrerender}\n    <div id="root">`);
   }
 
-  return out;
+  out = asyncifyMainStylesheet(out);
+  return stripNonCriticalModulePreloads(out);
+}
+
+/** Leaflet and deferred chunks should not appear in the document preload list. */
+function stripNonCriticalModulePreloads(html) {
+  return html.replace(
+    /<link rel="modulepreload" crossorigin href="\/assets\/(leaflet-|GtmLoader|ConsentBanner|CfWebAnalytics|FloatingContactFab)[^"]+\.js">\s*/g,
+    '',
+  );
 }
 
 function writeRobotsTxt() {

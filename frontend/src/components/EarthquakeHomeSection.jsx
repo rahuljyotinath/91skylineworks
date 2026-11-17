@@ -1,11 +1,9 @@
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import LocalizedLink from './LocalizedLink';
 import useEarthquakes from '../hooks/useEarthquakes';
 import useInView from '../hooks/useInView';
 import EarthquakeList from './EarthquakeList';
 import './Earthquakes.css';
-
-const EarthquakeMap = lazy(() => import('./EarthquakeMap'));
 
 export default function EarthquakeHomeSection({ copy = {}, limit = 5 }) {
   const [selectedId, setSelectedId] = useState(null);
@@ -19,22 +17,13 @@ export default function EarthquakeHomeSection({ copy = {}, limit = 5 }) {
     <div className="earthquake-home" ref={sectionRef}>
       {copy.homeIntro && <p className="earthquake-home-intro">{copy.homeIntro}</p>}
       {!inView ? (
-        <div className="earthquake-status">Scroll to load regional seismic map…</div>
+        <div className="earthquake-status">Scroll to load recent tremors…</div>
       ) : loading && items.length === 0 ? (
         <div className="earthquake-status">Loading recent tremors near Guwahati…</div>
       ) : error && items.length === 0 ? (
-        <div className="earthquake-status is-error">Map offline: {error}</div>
+        <div className="earthquake-status is-error">Feed offline: {error}</div>
       ) : (
-        <div className="earthquake-home-layout">
-          <Suspense fallback={<div className="earthquake-map-placeholder">Loading map…</div>}>
-            <EarthquakeMap
-              events={items}
-              selectedId={selectedId}
-              onSelect={setSelectedId}
-              locationNote={copy.locationNote}
-              compact
-            />
-          </Suspense>
+        <div className="earthquake-home-layout earthquake-home-layout--list-only">
           <EarthquakeList
             events={items}
             selectedId={selectedId}

@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import useEarthquakes from '../hooks/useEarthquakes';
 import { timeAgo } from '../lib/earthquakes';
-import EarthquakeMap from './EarthquakeMap';
 import EarthquakeList from './EarthquakeList';
+
+const EarthquakeMap = lazy(() => import('./EarthquakeMap'));
 import EarthquakeDetail from './EarthquakeDetail';
 import './Earthquakes.css';
 
@@ -60,12 +61,14 @@ export default function EarthquakeFeed({ copy = {}, defaultScope = 'ne', compact
       )}
 
       <div className="earthquake-layout">
-        <EarthquakeMap
-          events={events}
-          selectedId={selectedId}
-          onSelect={setSelectedId}
-          locationNote={copy.locationNote}
-        />
+        <Suspense fallback={<div className="earthquake-map-placeholder">Loading map…</div>}>
+          <EarthquakeMap
+            events={events}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+            locationNote={copy.locationNote}
+          />
+        </Suspense>
         <div className="earthquake-side">
           <EarthquakeList
             events={events}
