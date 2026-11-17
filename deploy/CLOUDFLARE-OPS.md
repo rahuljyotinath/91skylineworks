@@ -1,5 +1,18 @@
 # Cloudflare ops — analytics, security, CI
 
+## Analytics (page views look “down”?)
+
+| Source | What it counts |
+|--------|----------------|
+| **Cloudflare Web Analytics** | All visits (beacon, no cookie consent) — use as traffic truth |
+| **GA4 via GTM** | Only after visitor clicks **Accept** on the consent banner |
+
+Recent perf work delayed GTM + consent UI (`IdleMount`), which **undercounted** GA4 without reducing real traffic. Layout now loads **CF beacon + consent + GTM hook immediately**; GA4 still consent-gated by design.
+
+Compare the same date range in **Cloudflare → Analytics → Web analytics** vs **GA4 Users**. If CF is flat and GA4 dropped, it was measurement—not SEO.
+
+---
+
 ## GitHub Actions auto deploy
 
 Workflow: [.github/workflows/deploy-cloudflare.yml](../.github/workflows/deploy-cloudflare.yml)

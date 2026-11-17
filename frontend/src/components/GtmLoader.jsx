@@ -43,11 +43,8 @@ function injectGtm(id) {
 }
 
 function scheduleGtmLoad(id) {
-  const load = () => injectGtm(id);
-  if (typeof requestIdleCallback === 'function') {
-    return { kind: 'idle', id: requestIdleCallback(load, { timeout: 4000 }) };
-  }
-  return { kind: 'timeout', id: window.setTimeout(load, 2000) };
+  injectGtm(id);
+  return null;
 }
 
 export default function GtmLoader() {
@@ -56,11 +53,9 @@ export default function GtmLoader() {
   useEffect(() => {
     if (!GTM_ID) return undefined;
 
-    let pending;
-
     const tryLoad = () => {
       if (!consentGranted()) return;
-      pending = scheduleGtmLoad(GTM_ID);
+      scheduleGtmLoad(GTM_ID);
     };
 
     tryLoad();
@@ -69,17 +64,11 @@ export default function GtmLoader() {
 
     return () => {
       window.removeEventListener(CONSENT_EVENT, onConsent);
-      if (!pending) return;
-      if (pending.kind === 'idle' && typeof cancelIdleCallback === 'function') {
-        cancelIdleCallback(pending.id);
-      } else if (pending.kind === 'timeout') {
-        clearTimeout(pending.id);
-      }
     };
   }, []);
 
   useEffect(() => {
-    if (!GTM_ID) return;
+    if (!GTM_ID || !consentGranted()) return;
     trackEvent('page_view', {
       page_path: location.pathname + location.search,
       page_title: document.title,
