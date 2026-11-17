@@ -245,6 +245,9 @@ function routeKeywords(route) {
     '/services': 'building strengthening Guwahati, seismic retrofitting',
     '/problems': 'building leaks Guwahati, damp walls, terrace leakage',
     '/contact': 'free building inspection Guwahati',
+    '/services/ndt': 'building strength test, structural strength assessment, old building strength test, NDT test Guwahati',
+    '/services/pu-injection': 'pu injection grouting, PU grouting leak sealing',
+    '/services/expansion-joints': 'expansion joints in buildings, expansion joint treatment',
     '/guwahati/waterproofing': 'RCC terrace waterproofing Guwahati',
     '/guwahati/building-crack-repair': 'wall crack repair Guwahati',
   };

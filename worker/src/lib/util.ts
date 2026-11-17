@@ -44,6 +44,8 @@ export const REDIRECTS: Array<{ from: RegExp; to: string }> = [
   { from: /^\/services\/facade-restoration\/?$/i, to: '/services' },
   { from: /^\/waterproofing-experts\/?$/i, to: '/services/waterproofing' },
   { from: /^\/expansion-joint-treatment\/?$/i, to: '/services/expansion-joints' },
+  { from: /^\/structural-testing-ndt\/?$/i, to: '/services/ndt' },
+  { from: /^\/heatproofing-thermal-insulation\/?$/i, to: '/services/heatproofing' },
   { from: /^\/as\/?$/i, to: '/' },
   { from: /^\/as\/(.+)$/i, to: '/$1' },
 ];
