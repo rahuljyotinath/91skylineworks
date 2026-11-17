@@ -649,7 +649,9 @@ function heroImagePath() {
 
 function buildHeroPreload() {
   const href = heroImagePath();
-  return `<link rel="preload" as="image" href="${href}" type="image/webp" fetchpriority="high" />`;
+  return `<link rel="preload" as="image" href="${href}" type="image/webp" fetchpriority="high" />
+    <link rel="preload" href="/fonts/archivo-black-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/archivo-400.woff2" as="font" type="font/woff2" crossorigin />`;
 }
 
 function buildHeroPrerender(route) {

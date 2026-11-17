@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/copy-fonts.mjs",
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview"

@@ -1,14 +1,11 @@
-import { lazy, Suspense } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import LocalizedLink from '../components/LocalizedLink';
 import HeroLanding from '../components/HeroLanding';
 import StatsBar from '../components/StatsBar';
 import ProblemGrid from '../components/ProblemGrid';
 import DoctorPositioning from '../components/DoctorPositioning';
-import DeferredViewport from '../components/DeferredViewport';
+import DeferredHomeBelowFold from '../components/DeferredHomeBelowFold';
 import usePageTitle from '../hooks/usePageTitle';
-
-const HomePageBelowFold = lazy(() => import('./HomePageBelowFold'));
 
 export default function HomePage() {
   const { content } = useOutletContext();
@@ -45,11 +42,7 @@ export default function HomePage() {
           </ul>
         </div>
       </section>
-      <DeferredViewport minHeight="24rem" rootMargin="280px 0px">
-        <Suspense fallback={null}>
-          <HomePageBelowFold content={content} hs={hs} />
-        </Suspense>
-      </DeferredViewport>
+      <DeferredHomeBelowFold content={content} hs={hs} />
     </>
   );
 }

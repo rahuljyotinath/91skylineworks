@@ -7,16 +7,15 @@ export default defineConfig({
   build: {
     modulePreload: {
       resolveDependencies: (_filename, deps) =>
-        deps.filter((dep) => !dep.includes('leaflet') && !dep.includes('home-below-fold')),
+        deps.filter(
+          (dep) => !dep.includes('leaflet') && !dep.includes('HomePageBelowFold'),
+        ),
     },
     rollupOptions: {
       output: {
         manualChunks(id) {
           if (id.includes('node_modules/leaflet') || id.includes('node_modules/react-leaflet')) {
             return 'leaflet';
-          }
-          if (id.includes('/pages/HomePageBelowFold')) {
-            return 'home-below-fold';
           }
           if (id.includes('node_modules/react') || id.includes('node_modules/react-dom') || id.includes('node_modules/react-router')) {
             return 'vendor';
