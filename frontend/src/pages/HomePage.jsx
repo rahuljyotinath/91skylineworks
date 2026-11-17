@@ -11,7 +11,7 @@ export default function HomePage() {
   const { content } = useOutletContext();
   const hs = content.homeSections || {};
 
-  usePageTitle('Building Doctor — Guwahati');
+  usePageTitle(content.meta?.title || 'Structural Repair Guwahati', '');
 
   return (
     <>

@@ -158,5 +158,6 @@ CI runs `deploy/generate-seo.mjs` after each build:
 - `robots.txt`, `sitemap.xml`, `llms.txt`, `.well-known/ard.json` (ARD manifest + `rel="ard"` in HTML) in `frontend/dist`
 - Per-route HTML + JSON-LD where configured
 - Submit sitemap in Google Search Console: `https://91skylineworks.com/sitemap.xml`
+- Off-site links checklist: `deploy/SEO-LINK-BUILDING.md`
 
 After deploy, spot-check: view-source on `/`, `/contact`, validate structured data in Rich Results Test.

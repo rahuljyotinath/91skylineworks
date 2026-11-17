@@ -52,6 +52,7 @@ export default function HeroLanding({ hero, company }) {
         <div className="hero-copy">
           <span className="eyebrow">{hero.eyebrow}</span>
           <h1>{hero.headline}</h1>
+          <p className="hero-seo-kicker">Structural repair &amp; waterproofing in Guwahati, Assam.</p>
           <p className="hero-sub">{hero.subheadline}</p>
           <div className="hero-actions">
             <CtaLink

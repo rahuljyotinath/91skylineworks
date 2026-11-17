@@ -196,6 +196,68 @@ function sitemapMeta(route) {
   return { priority: '0.7', changefreq: 'monthly' };
 }
 
+function canonicalForPath(publicPath) {
+  if (publicPath === '/' || publicPath === '/as') {
+    return publicPath === '/as' ? `${siteUrl}/as/` : `${siteUrl}/`;
+  }
+  return `${siteUrl}${publicPath}`;
+}
+
+const META_DESC_MAX = 158;
+const TITLE_TARGET_MIN = 50;
+const TITLE_TARGET_MAX = 60;
+
+function clampTitleLength(title) {
+  if (!title) return title;
+  let t = String(title).trim();
+  if (t.length >= TITLE_TARGET_MIN && t.length <= TITLE_TARGET_MAX) return t;
+  if (t.length > TITLE_TARGET_MAX) {
+    const slice = t.slice(0, TITLE_TARGET_MAX - 1);
+    const cut = slice.lastIndexOf(' ') > TITLE_TARGET_MIN ? slice.slice(0, slice.lastIndexOf(' ')) : slice;
+    return `${cut}…`;
+  }
+  if (t.length < TITLE_TARGET_MIN && !t.includes('91Skyline')) {
+    t = `${t} | Guwahati`;
+  }
+  if (t.length < TITLE_TARGET_MIN) {
+    t = `${t} | 91SkylineWorks`;
+  }
+  if (t.length > TITLE_TARGET_MAX) {
+    return t.slice(0, TITLE_TARGET_MAX - 1).trim() + '…';
+  }
+  return t;
+}
+
+function truncateMetaDescription(text) {
+  if (!text) return '';
+  const clean = String(text).replace(/\s+/g, ' ').trim();
+  if (clean.length <= META_DESC_MAX) return clean;
+  const slice = clean.slice(0, META_DESC_MAX - 1);
+  const lastSpace = slice.lastIndexOf(' ');
+  const cut = lastSpace > 80 ? slice.slice(0, lastSpace) : slice;
+  return `${cut}…`;
+}
+
+function routeKeywords(route) {
+  const base = content.meta?.keywords || '';
+  const extras = {
+    '/': base,
+    '/services': 'building strengthening Guwahati, seismic retrofitting',
+    '/problems': 'building leaks Guwahati, damp walls, terrace leakage',
+    '/contact': 'free building inspection Guwahati',
+    '/guwahati/waterproofing': 'RCC terrace waterproofing Guwahati',
+    '/guwahati/building-crack-repair': 'wall crack repair Guwahati',
+  };
+  if (extras[route]) return `${base}, ${extras[route]}`;
+  const problem = (content.problems || []).find((p) => route === `/problems/${p.slug}`);
+  if (problem) return `${base}, ${problem.title}, Guwahati`;
+  const sp = (content.servicePages || []).find((p) => route === `/services/${p.slug}`);
+  if (sp) return `${base}, ${sp.title}, Guwahati`;
+  const landing = (content.localLandings || []).find((l) => route === `/guwahati/${l.slug}`);
+  if (landing) return `${base}, ${landing.headline}`;
+  return base;
+}
+
 function escapeHtml(str) {
   return String(str)
     .replace(/&/g, '&amp;')
@@ -245,13 +307,13 @@ function buildHomeEarthquakeSection() {
 }
 
 function buildPageTitle(headline, seoTitle) {
-  const TITLE_MAX = 60;
+  const TITLE_MAX = 62;
   const BRAND_SUFFIX = ' | 91SkylineWorks';
   const base = seoTitle || headline;
-  const full = base + BRAND_SUFFIX;
+  let full = base.includes('91Skyline') ? base : base + BRAND_SUFFIX;
   if (full.length <= TITLE_MAX) return full;
-  const trimAt = TITLE_MAX - BRAND_SUFFIX.length - 1;
-  return `${base.slice(0, trimAt).trim()}…${BRAND_SUFFIX}`;
+  const trimAt = TITLE_MAX - 1;
+  return `${full.slice(0, trimAt).trim()}…`;
 }
 
 function routeMeta(route) {
@@ -260,21 +322,21 @@ function routeMeta(route) {
   if (problem) {
     return {
       title: buildPageTitle(problem.title, problem.seoTitle),
-      description: problem.intro.slice(0, 160),
+      description: truncateMetaDescription(problem.intro),
     };
   }
   const article = (content.knowledgeArticles || []).find((a) => route === `/knowledge/${a.slug}`);
   if (article) {
     return {
       title: buildPageTitle(article.title, article.seoTitle),
-      description: article.excerpt.slice(0, 160),
+      description: truncateMetaDescription(article.excerpt),
     };
   }
   const servicePage = (content.servicePages || []).find((p) => route === `/services/${p.slug}`);
   if (servicePage) {
     return {
       title: buildPageTitle(servicePage.title, servicePage.seoTitle),
-      description: servicePage.intro.slice(0, 160),
+      description: truncateMetaDescription(servicePage.intro),
     };
   }
   const serviceCategory = (content.serviceCategories || []).find(
@@ -283,62 +345,77 @@ function routeMeta(route) {
   if (serviceCategory) {
     return {
       title: buildPageTitle(`${serviceCategory.label} services in Guwahati`, serviceCategory.seoTitle),
-      description: serviceCategory.intro.slice(0, 160),
+      description: truncateMetaDescription(serviceCategory.intro),
     };
   }
   const localLanding = (content.localLandings || []).find((l) => route === `/guwahati/${l.slug}`);
   if (localLanding) {
     return {
       title: buildPageTitle(localLanding.headline, localLanding.seoTitle),
-      description: localLanding.intro.slice(0, 160),
+      description: truncateMetaDescription(localLanding.intro),
     };
   }
   const map = {
-    '/': { title: base.title, description: base.description },
+    '/': { title: base.title, description: truncateMetaDescription(base.description) },
     '/problems': {
       title: 'Building Problems — Leaks, Cracks & Damp | Guwahati',
-      description: 'Diagnose basement leaks, terrace leakage, column cracks, damp walls and more. Problem-first guides for Guwahati building owners.',
+      description: truncateMetaDescription(
+        'Diagnose basement leaks, terrace leakage, column cracks & damp walls. Problem-first guides for Guwahati homeowners.',
+      ),
     },
     '/knowledge': {
-      title: 'Knowledge Centre — Building Engineering Guides',
-      description: 'Articles on waterproofing, retrofitting, PU injection, NDT, monsoon maintenance and structural repair in Guwahati.',
+      title: 'Knowledge Centre — Waterproofing & Structural Guides | Guwahati',
+      description: truncateMetaDescription(
+        'Guwahati guides on waterproofing, retrofitting, PU injection, NDT & monsoon building care.',
+      ),
     },
     '/services': {
-      title: 'Services — Retrofitting, Waterproofing, NDT & More',
-      description: content.services.map((s) => s.title).join(', ') + '. Guwahati & Northeast India.',
+      title: 'Building Services — Retrofitting, Waterproofing & NDT | Guwahati',
+      description: truncateMetaDescription(
+        `Retrofitting, waterproofing, PU injection, NDT & structural repair in Guwahati. ${(content.services || []).slice(0, 4).map((s) => s.title).join(', ')}.`,
+      ),
     },
     '/portfolio': {
-      title: 'Portfolio — Structural Remediation Projects',
-      description: content.projects.map((p) => p.title).join(', ') + '.',
+      title: 'Portfolio — Structural Repair Projects in Guwahati & Assam',
+      description: truncateMetaDescription(
+        `Case studies: ${(content.projects || []).slice(0, 3).map((p) => p.title).join(', ')}. Guwahati structural remediation.`,
+      ),
     },
     '/about': {
-      title: 'About — ' + content.about.headline,
-      description: content.about.body[0],
+      title: buildPageTitle(`About — ${content.about.headline}`),
+      description: truncateMetaDescription(content.about.body[0]),
     },
     '/earthquakes': {
       title: content.earthquakes?.seoTitle || 'Earthquakes Near Guwahati Today — Live Map | Northeast India',
-      description:
+      description: truncateMetaDescription(
         content.earthquakes?.seoDescription ||
-        `Live earthquake map for Guwahati, Assam and Northeast India. ${content.earthquakes?.subhead || ''}`.slice(0, 160),
+          `Live earthquake map for Guwahati & Northeast India. ${content.earthquakes?.subhead || ''}`,
+      ),
     },
     '/education': {
-      title: 'Education — Forensic Structural Engineering',
-      description: content.education.sections[0].body.slice(0, 200) + '…',
+      title: 'Education — Structural Engineering for Homeowners | Guwahati',
+      description: truncateMetaDescription(content.education.sections[0].body),
     },
     '/analyzer': {
-      title: 'Analyzer — Structural Camera Scan',
-      description: content.hero.primaryCta.label + '. NDT diagnostics for Seismic Zone 5 structures.',
+      title: 'Building Analyzer — NDT Camera Scan | Guwahati',
+      description: truncateMetaDescription(
+        `${content.hero.primaryCta.label}. NDT diagnostics for Seismic Zone V buildings in Guwahati.`,
+      ),
     },
     '/assessment': {
-      title: 'Assessment — Self-Diagnostic Quiz',
-      description: 'Structural self-assessment quiz for property owners in Northeast India.',
+      title: 'Building Assessment Quiz — Structural Risk | Guwahati',
+      description: truncateMetaDescription(
+        'Self-assessment quiz for cracks, leaks & damp in Guwahati homes. Know when to call an engineer.',
+      ),
     },
     '/contact': {
-      title: 'Contact — ' + content.contact.headline,
-      description: `${content.contact.phone} · ${content.contact.email} · ${content.contact.address}`,
+      title: buildPageTitle(`Contact — ${content.contact.headline}`, 'Free inspection Guwahati'),
+      description: truncateMetaDescription(
+        `Book a free building inspection in Guwahati. ${content.contact.phone} · ${content.contact.email}`,
+      ),
     },
   };
-  return map[route] || { title: base.title, description: base.description };
+  return map[route] || { title: base.title, description: truncateMetaDescription(base.description) };
 }
 
 function buildRouteBody(route) {
@@ -490,8 +567,14 @@ function buildHomeBody() {
     .map((f) => `<h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p>`)
     .join('');
 
-  return `<h2>${escapeHtml(content.company.fullName)} — Building Doctor, Guwahati</h2>
-      <p>${escapeHtml(content.meta.description)}</p>
+  const landings = (content.localLandings || [])
+    .slice(0, 4)
+    .map(
+      (l) =>
+        `<li><a href="${localizedHref(`/guwahati/${l.slug}`)}">${escapeHtml(l.headline)}</a></li>`,
+    )
+    .join('');
+  return `<p class="static-seo-lead">${escapeHtml(content.meta.description)}</p>
       ${buildHomeEarthquakeSection()}
       <h2>Stats</h2>
       <ul>${stats}</ul>
@@ -500,6 +583,7 @@ function buildHomeBody() {
       <h2>Clients</h2>
       <ul>${clients}</ul>
       ${faq ? `<h2>FAQ</h2>${faq}` : ''}
+      ${landings ? `<h2>Guwahati service areas</h2><ul>${landings}</ul>` : ''}
       <h2>Contact</h2>
       <p>Phone: ${escapeHtml(content.contact.phone)} · Email: ${escapeHtml(content.contact.email)} · ${escapeHtml(content.contact.address)}</p>`;
 }
@@ -691,7 +775,8 @@ function buildHeroPrerender(route) {
       <div class="wrap hero-grid">
         <div class="hero-copy">
           <span class="eyebrow">${escapeHtml(hero.eyebrow)}</span>
-          <p class="hero-headline">${escapeHtml(hero.headline)}</p>
+          <h1 class="hero-headline">${escapeHtml(hero.headline)}</h1>
+          <p class="hero-seo-kicker">Structural repair &amp; waterproofing in Guwahati, Assam.</p>
           <p class="hero-sub">${escapeHtml(hero.subheadline)}</p>
         </div>
       </div>
@@ -736,22 +821,27 @@ function buildContentBootstrap() {
 
 function buildSeoHead(route, title, description) {
   const publicPath = publicRoute(route);
-  const canonical =
-    publicPath === '/' || publicPath === '/as'
-      ? `${siteUrl}${publicPath}/`
-      : `${siteUrl}${publicPath}`;
+  const canonical = canonicalForPath(publicPath);
+  const keywords = routeKeywords(route);
+  const keywordsMeta = keywords
+    ? `\n    <meta name="keywords" content="${escapeHtml(keywords)}" />`
+    : '';
   const enHref = route === '/' ? `${siteUrl}/` : `${siteUrl}${route}`;
   const asHref = route === '/' ? `${siteUrl}/as/` : `${siteUrl}/as${route}`;
   const hreflang = contentAs
     ? `
     <link rel="alternate" hreflang="en" href="${enHref}" />
+    <link rel="alternate" hreflang="en-IN" href="${enHref}" />
     <link rel="alternate" hreflang="as" href="${asHref}" />
     <link rel="alternate" hreflang="x-default" href="${enHref}" />`
-    : '';
+    : `
+    <link rel="alternate" hreflang="en" href="${enHref}" />
+    <link rel="alternate" hreflang="en-IN" href="${enHref}" />
+    <link rel="alternate" hreflang="x-default" href="${enHref}" />`;
   const htmlLang = activeLocale === 'as' ? 'as' : 'en';
   return `<!-- seo:injected -->
     <link rel="ard" href="${siteUrl}/.well-known/ard.json" />
-    <link rel="canonical" href="${canonical}" />${hreflang}
+    <link rel="canonical" href="${canonical}" />${keywordsMeta}${hreflang}
     <meta property="og:locale" content="${activeLocale === 'as' ? 'as_IN' : 'en_IN'}" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="${canonical}" />
@@ -781,13 +871,10 @@ body.app-ready #static-content{position:absolute;width:1px;height:1px;padding:0;
 
 function applySeoToHtml(html, route) {
   const { title, description } = routeMeta(route);
-  const safeTitle = escapeHtml(title);
-  const safeDescription = escapeHtml(description);
+  const safeTitle = escapeHtml(clampTitleLength(title));
+  const safeDescription = escapeHtml(truncateMetaDescription(description));
   const publicPath = publicRoute(route);
-  const canonical =
-    publicPath === '/' || publicPath === '/as'
-      ? `${siteUrl}${publicPath}/`
-      : `${siteUrl}${publicPath}`;
+  const canonical = canonicalForPath(publicPath);
 
   let out = html.replace(/<title>[^<]*<\/title>/, `<title>${safeTitle}</title>`);
   out = out.replace(
@@ -816,12 +903,10 @@ function applySeoToHtml(html, route) {
   const heroPrerender = buildHeroPrerender(route);
   if (out.includes('id="static-content"')) {
     out = out.replace(/<article id="static-content">[\s\S]*?<\/article>/, article);
-  } else {
-    out = out.replace('<div id="root">', `${article}\n    <div id="root">`);
   }
-
-  if (heroPrerender) {
-    out = out.replace('<div id="root">', `${heroPrerender}\n    <div id="root">`);
+  const beforeRoot = [heroPrerender, article].filter(Boolean).join('\n    ');
+  if (beforeRoot) {
+    out = out.replace('<div id="root">', `${beforeRoot}\n    <div id="root">`);
   }
 
   out = asyncifyMainStylesheet(out);
