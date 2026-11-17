@@ -66,6 +66,18 @@ app.get('/uploads/:key{.+}', async (c) => {
 
 app.route('/api', api);
 
+app.get('/.well-known/ard.json', async (c) => {
+  const res = await c.env.ASSETS.fetch(c.req.raw);
+  if (!res.ok) return res;
+  const headers = new Headers(res.headers);
+  headers.set('Content-Type', 'application/json; charset=utf-8');
+  headers.set('Access-Control-Allow-Origin', '*');
+  applySecurityHeaders(headers);
+  const cc = cacheControlForPath('/.well-known/ard.json');
+  if (cc && !headers.has('Cache-Control')) headers.set('Cache-Control', cc);
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+});
+
 app.all('*', async (c) => {
   const res = await c.env.ASSETS.fetch(c.req.raw);
   const pathname = new URL(c.req.url).pathname;

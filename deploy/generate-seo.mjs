@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Generates robots.txt, sitemap.xml, llms.txt, static route HTML, and injects SEO into dist/index.html
+ * Generates robots.txt, sitemap.xml, llms.txt, .well-known/ard.json, static route HTML, and injects SEO into dist/index.html
  */
 import fs from 'fs';
 import path from 'path';
@@ -720,6 +720,7 @@ function buildSeoHead(route, title, description) {
     : '';
   const htmlLang = activeLocale === 'as' ? 'as' : 'en';
   return `<!-- seo:injected -->
+    <link rel="ard" href="${siteUrl}/.well-known/ard.json" />
     <link rel="canonical" href="${canonical}" />${hreflang}
     <meta property="og:locale" content="${activeLocale === 'as' ? 'as_IN' : 'en_IN'}" />
     <meta property="og:type" content="website" />
@@ -927,6 +928,59 @@ ${navLinks}
   fs.writeFileSync(path.join(distDir, 'llms.txt'), body);
 }
 
+function writeArdJson() {
+  const manifest = {
+    entries: [
+      {
+        identifier: 'urn:air:91skylineworks.com:resource:llms',
+        displayName: '91SkylineWorks site guide for AI assistants',
+        type: 'text/markdown',
+        url: `${siteUrl}/llms.txt`,
+        description:
+          'Machine-readable overview of services, Guwahati building problems, knowledge articles, and contact details.',
+        representativeQueries: [
+          'who fixes building cracks and leaks in Guwahati',
+          'structural retrofitting contractor in Assam northeast India',
+          'what services does 91SkylineWorks offer',
+        ],
+        tags: ['construction', 'structural-repair', 'guwahati', 'assam'],
+      },
+      {
+        identifier: 'urn:air:91skylineworks.com:api:content',
+        displayName: 'Site content JSON API',
+        type: 'application/json',
+        url: `${siteUrl}/api/content`,
+        description: 'Structured marketing content, services, projects, FAQs, and navigation for the public website.',
+        representativeQueries: [
+          'fetch company contact phone and email for 91SkylineWorks',
+          'list waterproofing and structural repair services',
+          'get FAQ answers about dampness and seismic zone 5',
+        ],
+        capabilities: ['ContentRead'],
+      },
+      {
+        identifier: 'urn:air:91skylineworks.com:api:earthquakes',
+        displayName: 'Northeast India earthquake feed API',
+        type: 'application/json',
+        url: `${siteUrl}/api/earthquakes?scope=ne`,
+        description: 'Recent earthquake events near Guwahati and Northeast India (USGS-backed).',
+        representativeQueries: [
+          'recent earthquakes near Guwahati today',
+          'assam tremor list this week',
+        ],
+        capabilities: ['EarthquakeFeed'],
+      },
+    ],
+  };
+  const wellKnownDir = path.join(distDir, '.well-known');
+  fs.mkdirSync(wellKnownDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(wellKnownDir, 'ard.json'),
+    `${JSON.stringify(manifest, null, 2)}\n`,
+    'utf8',
+  );
+}
+
 function writeRoutePages(baseHtml) {
   const locales = contentAs ? ['en', 'as'] : ['en'];
   for (const locale of locales) {
@@ -978,11 +1032,12 @@ async function main() {
   writeRobotsTxt();
   writeSitemap();
   writeLlmsTxt();
+  writeArdJson();
   writeRoutePages(baseHtml);
 
   const sitemapCount = contentAs ? SITEMAP_ROUTES.length * 2 : SITEMAP_ROUTES.length;
   console.log(
-    '[seo] wrote robots.txt, sitemap.xml, llms.txt, and static HTML for',
+    '[seo] wrote robots.txt, sitemap.xml, llms.txt, .well-known/ard.json, and static HTML for',
     ROUTES.length,
     'routes x',
     contentAs ? 2 : 1,
