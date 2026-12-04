@@ -111,11 +111,14 @@ export default function ProjectDetailPage() {
             <div className="project-detail-gallery">
               <h2>Site photos</h2>
               <div className="project-detail-gallery-grid">
-                {project.gallery.map((src) => (
-                  <figure key={src} className="project-detail-gallery-item">
-                    <img src={`/${src.replace(/^\/+/, '')}`} alt="" loading="lazy" />
-                  </figure>
-                ))}
+                {project.gallery.map((item) => {
+                  const photo = typeof item === 'string' ? {src:item} : item;
+                  if (!photo?.src) return null;
+                  return <figure key={photo.src} className="project-detail-gallery-item">
+                    <img src={'/'+photo.src.replace(/^\/+/, '')} alt={photo.alt || photo.caption || project.title+' site photograph'} loading="lazy" decoding="async" />
+                    {photo.caption && <figcaption>{photo.caption}</figcaption>}
+                  </figure>;
+                })}
               </div>
             </div>
           )}

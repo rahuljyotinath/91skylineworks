@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import {estimateTerrace} from '../frontend/src/lib/siteEnhancements.js';
+assert.deepEqual(estimateTerrace(1000,'terrace','moderate'),{min:80000,max:150000});
+for(const args of [[0,'terrace','minor'],[-1,'terrace','minor'],[1000,'cracks','minor'],[1000,'terrace','severe'],[Infinity,'terrace','minor']]) assert.equal(estimateTerrace(...args),null);
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,6 +10,8 @@ const dist = resolve(dirname(fileURLToPath(import.meta.url)), '../frontend/dist'
 const read = (p) => readFileSync(resolve(dist, p), 'utf8');
 const origin = 'https://91skylineworks.com';
 const sitemap = read('sitemap.xml');
+assert(read('404.html').includes('noindex'), 'Missing noindex 404 page');
+for (const route of ['/estimate','/engineering','/guwahati/structural-audit','/guwahati/apartment-waterproofing','/guwahati/foundation-settlement']) assert(sitemap.includes(origin+route+'</loc>'),'Missing new sitemap route: '+route);
 const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
 assert(urls.length > 0, 'Empty sitemap');
 assert.equal(new Set(urls).size, urls.length, 'Duplicate sitemap URLs');

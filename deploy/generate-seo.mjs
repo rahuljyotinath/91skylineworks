@@ -1164,6 +1164,7 @@ async function main() {
   writeLlmsTxt();
   writeArdJson();
   writeRoutePages(baseHtml);
+  fs.writeFileSync(path.join(distDir,'404.html'), '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found | 91SkylineWorks</title></head><body><main><h1>Page not found</h1><p>The requested page is unavailable.</p><a href="/">Return to 91SkylineWorks</a></main></body></html>');
 
   const sitemapCount = contentAs ? SITEMAP_ROUTES.length * 2 : SITEMAP_ROUTES.length;
   console.log(

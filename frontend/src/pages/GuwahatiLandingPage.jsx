@@ -64,6 +64,7 @@ export default function GuwahatiLandingPage() {
             title="Related services & problems"
           />
 
+          {landing.slug === "waterproofing" && <p><LocalizedLink className="btn btn--ghost" to="/estimate">Estimate terrace waterproofing costs →</LocalizedLink></p>}
           {landing.ctaMessage && (
             <p className="service-cta-message">
               <LocalizedLink to="/contact#inspection-form">{landing.ctaMessage} →</LocalizedLink>

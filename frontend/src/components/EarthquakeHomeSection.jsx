@@ -8,7 +8,7 @@ import './Earthquakes.css';
 export default function EarthquakeHomeSection({ copy = {}, limit = 5 }) {
   const [selectedId, setSelectedId] = useState(null);
   const [sectionRef, inView] = useInView({ rootMargin: '120px 0px' });
-  const { events, loading, error } = useEarthquakes('ne', {
+  const { events, loading, error, fetchedAt } = useEarthquakes('ne', {
     enabled: inView,
   });
   const items = useMemo(() => events.slice(0, limit), [events, limit]);
@@ -31,6 +31,7 @@ export default function EarthquakeHomeSection({ copy = {}, limit = 5 }) {
           />
         </div>
       )}
+      {fetchedAt && <p className="earthquake-meta">USGS feed retrieved {new Date(fetchedAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST</p>}
       {copy.disclaimer && <p className="earthquake-disclaimer">{copy.disclaimer}</p>}
       <div className="page-preview-link">
         <LocalizedLink to="/earthquakes" className="btn btn--ghost">
