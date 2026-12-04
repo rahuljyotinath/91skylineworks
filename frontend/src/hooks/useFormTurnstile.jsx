@@ -3,6 +3,7 @@ import FormTurnstile, { turnstileRequired } from '../components/FormTurnstile';
 
 export function useFormTurnstile(action = 'contact') {
   const [token, setToken] = useState('');
+  const [generation, setGeneration] = useState(0);
   const required = turnstileRequired();
 
   const assertReady = useCallback(() => {
@@ -11,9 +12,9 @@ export function useFormTurnstile(action = 'contact') {
     }
   }, [required, token]);
 
-  const reset = useCallback(() => setToken(''), []);
+  const reset = useCallback(() => { setToken(''); setGeneration(n => n + 1); }, []);
 
-  const widget = <FormTurnstile onToken={setToken} action={action} />;
+  const widget = <FormTurnstile key={generation} onToken={setToken} action={action} />;
 
   return { token, required, assertReady, reset, widget };
 }

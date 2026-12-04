@@ -53,7 +53,7 @@ app.use('*', async (c, next) => {
 
 app.get('/uploads/:key{.+}', async (c) => {
   const key = c.req.param('key');
-  if (!key || key.includes('..')) return c.text('Not found', 404);
+  if (!key || key.includes('..') || key.startsWith('private/') || key.startsWith('private%')) return c.text('Not found', 404);
   if (!c.env.UPLOADS) return c.text('Not found', 404);
   const object = await c.env.UPLOADS.get(key);
   if (!object) return c.text('Not found', 404);

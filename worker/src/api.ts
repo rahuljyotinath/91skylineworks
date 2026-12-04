@@ -235,13 +235,7 @@ async function handleLeadPost(c: Context<{ Bindings: Env }>) {
       [...form.entries()].filter(([, v]) => typeof v === 'string').map(([k, v]) => [k, v as string]),
     );
     metadata = parseMetadata(body.metadata);
-    try {
-      attachments = await saveAttachments(c, form);
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : '';
-      if (msg === 'FILE_TOO_LARGE') return json({ error: 'File exceeds 25 MB limit' }, 400);
-      if (msg === 'BAD_FILE_TYPE') return json({ error: 'Only image and video uploads are allowed' }, 400);
-    }
+
   } else {
     body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
     metadata = parseMetadata(body.metadata);
@@ -274,6 +268,35 @@ async function handleLeadPost(c: Context<{ Bindings: Env }>) {
   if (!name) return json({ error: 'Name required' }, 400);
   if (!phone && !email) return json({ error: 'Phone or email required' }, 400);
 
+  const privateKeys: string[] = [];
+  const emailAttachments: {filename:string;content:string}[] = [];
+  if (source === 'inspection' && (!phone || !locality || !metadata?.issue)) return json({error:'Phone, locality and problem description required'},400);
+  if (form) {
+    try {
+      if (source === 'inspection') {
+        const files = form.getAll('attachments').filter((v): v is File => v instanceof File);
+        if (files.length > 3 || files.some(v => v.size > 2*1024*1024 || !['image/jpeg','image/png','image/webp'].includes(v.type))) return json({error:'Choose up to 3 JPEG, PNG or WebP photos, maximum 2 MB each'},400);
+        if (files.length && !c.env.UPLOADS) return json({error:'Photo storage unavailable; please retry without photos'},503);
+        for (const file of files) {
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          const valid = file.type === 'image/jpeg' ? bytes[0]===255 && bytes[1]===216 && bytes[2]===255 : file.type === 'image/png' ? bytes[0]===137 && bytes[1]===80 && bytes[2]===78 && bytes[3]===71 : bytes[0]===82 && bytes[1]===73 && bytes[2]===70 && bytes[3]===70 && bytes[8]===87 && bytes[9]===69 && bytes[10]===66 && bytes[11]===80;
+          if (!valid) throw new Error('BAD_FILE_TYPE');
+          const ext=file.type==='image/jpeg'?'.jpg':file.type==='image/png'?'.png':'.webp';
+          const filename=crypto.randomUUID()+ext;
+          const key='private/inspection/'+filename;
+          await c.env.UPLOADS!.put(key,bytes,{httpMetadata:{contentType:file.type}});
+          privateKeys.push(key);
+          let binary=''; for(let i=0;i<bytes.length;i+=8192) binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+          emailAttachments.push({filename,content:btoa(binary)});
+        }
+      } else attachments=await saveAttachments(c,form);
+    } catch (err) {
+      if(privateKeys.length) await c.env.UPLOADS?.delete(privateKeys).catch(()=>{});
+      const msg=err instanceof Error?err.message:'';
+      if(msg==='BAD_FILE_TYPE'||msg==='FILE_TOO_LARGE')return json({error:'Invalid attachment type or size'},400);
+      return json({error:'Unable to save attachments; please retry'},503);
+    }
+  }
   let message = '';
   if (metadata?.message) message = sanitizeString(metadata.message, 5000);
   else if (body.message) message = sanitizeString(body.message, 5000);
@@ -283,7 +306,10 @@ async function handleLeadPost(c: Context<{ Bindings: Env }>) {
     email: email || null,
     message: message || null,
   };
+  delete metadataPayload.privateAttachments;
+  delete metadataPayload.attachments;
   if (attachments.length) metadataPayload.attachments = attachments;
+  if (privateKeys.length) metadataPayload.privateAttachments = privateKeys;
   const metadataJson = JSON.stringify(metadataPayload);
   const dbPhone = phone || email || 'not-provided';
 
@@ -294,6 +320,7 @@ async function handleLeadPost(c: Context<{ Bindings: Env }>) {
       .bind(name, dbPhone, locality || null, source, metadataJson)
       .run();
   } catch {
+    if(privateKeys.length) await c.env.UPLOADS?.delete(privateKeys).catch(()=>{});
     return json({ error: 'Lead submission failed' }, 500);
   }
 
@@ -304,6 +331,7 @@ async function handleLeadPost(c: Context<{ Bindings: Env }>) {
       to: c.env.MAIL_TO,
       fromName: c.env.MAIL_FROM_NAME,
       lead: { name, phone, email, locality, source, message, attachments },
+      privateFiles: emailAttachments,
     });
   } catch {
     emailSent = false;

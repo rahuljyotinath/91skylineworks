@@ -1,6 +1,6 @@
 export async function sendLeadEmail(
   apiKey: string,
-  opts: { from: string; to: string; fromName: string; lead: Record<string, unknown> },
+  opts: { from: string; to: string; fromName: string; lead: Record<string, unknown>; privateFiles?: {filename:string;content:string}[] },
 ): Promise<boolean> {
   if (!apiKey) return false;
 
@@ -35,6 +35,7 @@ export async function sendLeadEmail(
     text: lines.join('\n'),
   };
   if (replyTo) body.reply_to = replyTo;
+  if (opts.privateFiles?.length) body.attachments = opts.privateFiles;
 
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
