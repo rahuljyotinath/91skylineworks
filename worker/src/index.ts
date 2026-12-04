@@ -66,6 +66,13 @@ app.get('/uploads/:key{.+}', async (c) => {
 
 app.route('/api', api);
 
+// Serve Google's exact verification URL without static asset HTML redirects.
+app.get('/google36523b1b196ee09e.html', (c) => {
+  return c.text('google-site-verification: google36523b1b196ee09e.html', 200, {
+    'Cache-Control': 'no-store',
+  });
+});
+
 app.get('/.well-known/ard.json', async (c) => {
   const res = await c.env.ASSETS.fetch(c.req.raw);
   if (!res.ok) return res;
