@@ -9,12 +9,14 @@ function projectImageSrc(image) {
 }
 
 function ProjectCard({ project }) {
-  const src = projectImageSrc(project.image);
+  const branded = project.slug === 'beltola-rooftop-heatproofing';
+  const image = projectImageSrc(project.image);
+  const src = image && branded ? image + '?v=2' : image;
 
   return (
     <LocalizedLink to={`/portfolio/${project.slug}`} className={`project-card ${project.featured ? 'featured' : ''}`}>
       {src ? (
-        <picture className="ph">
+        <picture className={"ph" + (branded ? " project-watermarked" : "")}>
           <img src={src} alt={project.title} loading="lazy" decoding="async" width={640} height={440} />
         </picture>
       ) : (
@@ -29,7 +31,7 @@ function ProjectCard({ project }) {
         </div>
         <h3>{project.title}</h3>
         {project.scope && <div className="scope">{project.scope}</div>}
-        {project.caseStudy && <span className="project-case-badge">Case study</span>}
+        {project.caseStudy && <span className="project-case-badge">View case study →</span>}
       </div>
     </LocalizedLink>
   );

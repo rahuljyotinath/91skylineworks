@@ -12,8 +12,8 @@ export default function SiteFooter({ content }) {
         <div className="site-footer-brand">
           {company?.logo ? (
             <picture>
-              <source srcSet={company.logo.replace(/\.png$/i, '.webp')} type="image/webp" />
-              <img src={company.logo} alt={company.name} className="site-footer-logo" width={164} height={50} />
+              <source srcSet="/images/logo-dark.webp" type="image/webp" />
+              <img src="/images/logo-dark.png" alt={company.name} className="site-footer-logo" width={179} height={50} />
             </picture>
           ) : (
             <strong>{company?.name}</strong>

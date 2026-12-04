@@ -512,7 +512,7 @@ function buildRouteBody(route) {
         const servicesHtml = serviceLinks
           ? `<h2>Services used</h2><ul>${serviceLinks}</ul>`
           : '';
-        return `${buildStaticBreadcrumb(route)}<h1>${escapeHtml(proj.title)}</h1><p>${escapeHtml(proj.scope || '')}</p>${body}<p><strong>Outcome:</strong> ${escapeHtml(proj.outcome || '')}</p>${servicesHtml}${(proj.gallery || []).length ? `<h2>Site photos</h2>${proj.gallery.map(item => { const photo=typeof item==='string'?{src:item}:item; return photo?.src?`<figure><img src="/${escapeHtml(photo.src.replace(/^\/+/,''))}" alt="${escapeHtml(photo.alt||photo.caption||proj.title)}" loading="lazy" decoding="async">${photo.caption?`<figcaption>${escapeHtml(photo.caption)}</figcaption>`:''}</figure>`:''; }).join('')}`:''}`;
+        return `${buildStaticBreadcrumb(route)}<h1>${escapeHtml(proj.title)}</h1><p>${escapeHtml(proj.scope || '')}</p>${body}${proj.outcome ? `<p><strong>Outcome:</strong> ${escapeHtml(proj.outcome)}</p>` : ''}${servicesHtml}${(proj.gallery || []).length ? `<h2>Site photos</h2>${proj.gallery.map(item => { const photo=typeof item==='string'?{src:item}:item; return photo?.src?`<figure><img src="/${escapeHtml(photo.src.replace(/^\/+/,''))}" alt="${escapeHtml(photo.alt||photo.caption||proj.title)}" loading="lazy" decoding="async">${photo.caption?`<figcaption>${escapeHtml(photo.caption)}</figcaption>`:''}</figure>`:''; }).join('')}`:''}`;
       }
       const sp = (content.servicePages || []).find((p) => route === `/services/${p.slug}`);
       if (sp) {
@@ -879,6 +879,9 @@ function buildStaticContentHideStyle() {
   return `<style id="static-content-hide">
 #static-content{max-width:48rem;margin:0 auto;padding:1rem 1.25rem;line-height:1.5;font-size:0.9375rem}
 #static-content a{color:inherit}
+#static-content img{max-width:100%;height:auto;display:block}
+#static-content figure{margin:1.25rem 0}
+#static-content figcaption{padding:.5rem 0;color:var(--muted)}
 #static-content ol{padding-left:1.25rem}
 body.app-ready #static-content{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
 </style>`;

@@ -178,8 +178,8 @@ export default function Header({ content, locale = 'en' }) {
         <LocalizedLink className="brand" to="/" onClick={closeMenu}>
           {content.company?.logo ? (
             <picture>
-              <source srcSet={content.company.logo.replace(/\.png$/i, '.webp')} type="image/webp" />
-              <img src={content.company.logo} alt={content.company.name} className="brand-logo" width={164} height={50} />
+              <source srcSet="/images/logo-dark.webp" type="image/webp" />
+              <img src="/images/logo-dark.png" alt={content.company.name} className="brand-logo" width={179} height={50} />
             </picture>
           ) : (
             <>

@@ -29,6 +29,7 @@ export default function PortfolioPage() {
       <ProjectsShowcase
         projects={caseStudies}
         heading={content.homeSections?.work}
+        className="section-work portfolio-projects"
       />
       <PartnerBadges credentials={content.partnerCredentials} />
       <ClientsGrid clients={content.clients} heading={content.homeSections?.clients} />

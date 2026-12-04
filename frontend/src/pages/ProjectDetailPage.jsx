@@ -1,17 +1,16 @@
 import { useOutletContext, useParams } from 'react-router-dom';
 import LocalizedLink from '../components/LocalizedLink';
 import InspectionCTA from '../components/InspectionCTA';
-import useBackgroundImage from '../hooks/useBackgroundImage';
 import usePageTitle from '../hooks/usePageTitle';
 
-function ProjectHero({ image, title }) {
-  const ref = useBackgroundImage(image);
+function ProjectHero({ image, title, branded }) {
+  const src = image ? '/' + image.replace(/^\/+/, '') + (branded ? '?v=2' : '') : null;
   return (
-    <div className="project-detail-hero">
-      <div className="project-detail-hero-bg" ref={ref} />
-      <div className="project-detail-hero-veil" />
-      <h1>{title}</h1>
-    </div>
+    <>
+      {src && <div className={'project-detail-hero' + (branded ? ' project-watermarked' : '')}>
+        <img src={src} alt={title} fetchPriority="high" decoding="async" />
+      </div>}
+    </>
   );
 }
 
@@ -34,6 +33,7 @@ export default function ProjectDetailPage() {
     );
   }
 
+  const branded = project.slug === 'beltola-rooftop-heatproofing';
   const serviceLinks = (project.services || [])
     .map((s) => content.servicePages?.find((p) => p.slug === s))
     .filter(Boolean);
@@ -48,7 +48,7 @@ export default function ProjectDetailPage() {
             <span>{project.title}</span>
           </nav>
 
-          <ProjectHero image={project.image} title={project.title} />
+          <h1 className="project-detail-title">{project.title}</h1>
 
           <div className="project-detail-meta">
             {[project.category, project.location, project.year].filter(Boolean).map((m) => (
@@ -57,6 +57,7 @@ export default function ProjectDetailPage() {
           </div>
 
           {project.scope && <p className="service-intro">{project.scope}</p>}
+          <ProjectHero image={project.image} title={project.title} branded={branded} />
 
           {(project.beforeSummary || project.afterSummary) && (
             <div className="project-before-after">
@@ -109,13 +110,16 @@ export default function ProjectDetailPage() {
 
           {project.gallery?.length > 0 && (
             <div className="project-detail-gallery">
-              <h2>Site photos</h2>
+              <h2>Project photo gallery</h2>
+              {branded && <p className="project-gallery-intro">From surface preparation to the finished heatproofing treatment.</p>}
               <div className="project-detail-gallery-grid">
                 {project.gallery.map((item) => {
                   const photo = typeof item === 'string' ? {src:item} : item;
                   if (!photo?.src) return null;
                   return <figure key={photo.src} className="project-detail-gallery-item">
-                    <img src={'/'+photo.src.replace(/^\/+/, '')} alt={photo.alt || photo.caption || project.title+' site photograph'} loading="lazy" decoding="async" />
+                    <div className={'project-photo-frame' + (branded ? ' project-watermarked' : '')}>
+                      <img src={'/'+photo.src.replace(/^\/+/, '')+(branded ? '?v=2' : '')} alt={photo.alt || photo.caption || project.title+' site photograph'} loading="lazy" decoding="async" />
+                    </div>
                     {photo.caption && <figcaption>{photo.caption}</figcaption>}
                   </figure>;
                 })}
