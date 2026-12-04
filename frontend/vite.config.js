@@ -17,18 +17,9 @@ export default defineConfig({
             !dep.includes('FloatingContactFab'),
         ),
     },
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (id.includes('node_modules/leaflet') || id.includes('node_modules/react-leaflet')) {
-            return 'leaflet';
-          }
-          if (id.includes('node_modules/react') || id.includes('node_modules/react-dom') || id.includes('node_modules/react-router')) {
-            return 'vendor';
-          }
-        },
-      },
-    },
+    // Let Vite preserve dynamic import boundaries instead of grouping React and
+    // react-leaflet into manually connected vendor chunks.
+    manifest: true,
   },
   server: {
     proxy: {

@@ -22,6 +22,9 @@ cd "$ROOT"
 
 echo "[ci] SEO (sitemap, robots, prerender meta)..."
 node deploy/generate-seo.mjs
+node deploy/verify-seo-build.mjs
+# The Vite manifest is only needed for build validation, not public serving.
+rm -f frontend/dist/.vite/manifest.json
 
 echo "[ci] worker deploy..."
 cd worker

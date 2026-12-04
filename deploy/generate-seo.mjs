@@ -283,7 +283,7 @@ function buildEarthquakeEventsHtml(events, { limit = 15, heading = 'Recent earth
     const depth = event.depth != null ? `${Math.round(event.depth)} km deep` : '';
     const when = formatEventTime(event.time);
     const link = event.url
-      ? ` <a href="${escapeHtml(event.url)}" rel="noopener noreferrer">USGS details</a>`
+      ? ` <a href="${escapeHtml(event.url)}" rel="noopener noreferrer">USGS details: ${escapeHtml(mag)} — ${escapeHtml(event.place)} — ${escapeHtml(when)}</a>`
       : '';
     return `<li><strong>${escapeHtml(mag)}</strong> — ${escapeHtml(event.place)} — ${escapeHtml(when)}${depth ? ` — ${escapeHtml(depth)}` : ''}${link}</li>`;
   });
@@ -944,10 +944,7 @@ function writeSitemap() {
     .flatMap(({ prefix }) =>
       SITEMAP_ROUTES.map((route) => {
         const publicPath = prefix ? (route === '/' ? '/as' : `${prefix}${route}`) : route;
-        const loc =
-          publicPath === '/' || publicPath === '/as'
-            ? `${siteUrl}${publicPath}/`
-            : `${siteUrl}${publicPath}`;
+        const loc = canonicalForPath(publicPath);
         const { priority, changefreq } = sitemapMeta(route);
         const changefreqLine = changefreq ? `\n    <changefreq>${changefreq}</changefreq>` : '';
         return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${today}</lastmod>${changefreqLine}\n    <priority>${priority}</priority>\n  </url>`;
@@ -1065,20 +1062,7 @@ ${navLinks}
 function writeArdJson() {
   const manifest = {
     entries: [
-      {
-        identifier: 'urn:air:91skylineworks.com:resource:llms',
-        displayName: '91SkylineWorks site guide for AI assistants',
-        type: 'text/markdown',
-        url: `${siteUrl}/llms.txt`,
-        description:
-          'Machine-readable overview of services, Guwahati building problems, knowledge articles, and contact details.',
-        representativeQueries: [
-          'who fixes building cracks and leaks in Guwahati',
-          'structural retrofitting contractor in Assam northeast India',
-          'what services does 91SkylineWorks offer',
-        ],
-        tags: ['construction', 'structural-repair', 'guwahati', 'assam'],
-      },
+      // llms.txt remains available separately; it is not an Agent Skills resource.
       {
         identifier: 'urn:air:91skylineworks.com:api:content',
         displayName: 'Site content JSON API',

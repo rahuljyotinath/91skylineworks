@@ -8,6 +8,7 @@ on:
       - 'worker/**'
       - 'backend/src/seed/**'
       - 'deploy/generate-seo.mjs'
+      - 'deploy/verify-seo-build.mjs'
       - 'deploy/cloudflare-import-d1.mjs'
       - 'deploy/cloudflare-ci-build.sh'
       - '.github/workflows/deploy-cloudflare.yml'
