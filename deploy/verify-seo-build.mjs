@@ -10,6 +10,8 @@ const dist = resolve(dirname(fileURLToPath(import.meta.url)), '../frontend/dist'
 const read = (p) => readFileSync(resolve(dist, p), 'utf8');
 const origin = 'https://91skylineworks.com';
 const sitemap = read('sitemap.xml');
+assert(sitemap.includes(origin+'/portfolio/beltola-rooftop-heatproofing</loc>'), 'Missing Beltola project');
+for(const image of ['before','coat-1','coat-2','coat-3','final']) assert(readFileSync(resolve(dist,'images/projects/beltola-rooftop-heatproofing/'+image+'.webp')).length>0,'Missing Beltola photo '+image);
 assert(read('404.html').includes('noindex'), 'Missing noindex 404 page');
 for (const route of ['/estimate','/engineering','/guwahati/structural-audit','/guwahati/apartment-waterproofing','/guwahati/foundation-settlement']) assert(sitemap.includes(origin+route+'</loc>'),'Missing new sitemap route: '+route);
 const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);

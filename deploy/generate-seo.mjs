@@ -439,7 +439,7 @@ function buildRouteBody(route) {
     case '/services':
       return `<h1>Services</h1><ul>${content.services.map((s) => `<li><a href="${localizedHref(`/services/${s.slug}`)}"><strong>${escapeHtml(s.title)}</strong></a> — ${escapeHtml(s.description)}</li>`).join('')}</ul>`;
     case '/portfolio':
-      return `<h1>Portfolio</h1>${content.projects.map((p) => `<h2>${escapeHtml(p.title)}</h2><p>${escapeHtml(p.category)} · ${escapeHtml(p.location)} · ${p.year}</p><p>${escapeHtml(p.scope)}</p>`).join('')}<h2>${escapeHtml(content.homeSections?.clients?.headline || 'Clients')}</h2><ul>${content.clients.map((c) => `<li>${escapeHtml(c.name)} — ${escapeHtml(c.location)}</li>`).join('')}</ul>`;
+      return `<h1>Portfolio</h1>${content.projects.map((p) => `<h2>${escapeHtml(p.title)}</h2><p>${escapeHtml(p.category)} · ${escapeHtml(p.location)}${p.year ? ` · ${escapeHtml(String(p.year))}` : ''}</p><p>${escapeHtml(p.scope)}</p>`).join('')}<h2>${escapeHtml(content.homeSections?.clients?.headline || 'Clients')}</h2><ul>${content.clients.map((c) => `<li>${escapeHtml(c.name)} — ${escapeHtml(c.location)}</li>`).join('')}</ul>`;
     case '/about':
       return `<h1>${escapeHtml(content.about.headline)}</h1>${content.about.body.map((p) => `<p>${escapeHtml(p)}</p>`).join('')}<ul>${content.about.points.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ul><h2>${escapeHtml(content.homeSections?.backing?.headline || 'Our Backing')}</h2>${content.backing.map((b) => `<h3>${escapeHtml(b.title)}</h3><p>${escapeHtml(b.body)}</p>`).join('')}`;
     case '/earthquakes': {
@@ -512,7 +512,7 @@ function buildRouteBody(route) {
         const servicesHtml = serviceLinks
           ? `<h2>Services used</h2><ul>${serviceLinks}</ul>`
           : '';
-        return `${buildStaticBreadcrumb(route)}<h1>${escapeHtml(proj.title)}</h1><p>${escapeHtml(proj.scope || '')}</p>${body}<p><strong>Outcome:</strong> ${escapeHtml(proj.outcome || '')}</p>${servicesHtml}`;
+        return `${buildStaticBreadcrumb(route)}<h1>${escapeHtml(proj.title)}</h1><p>${escapeHtml(proj.scope || '')}</p>${body}<p><strong>Outcome:</strong> ${escapeHtml(proj.outcome || '')}</p>${servicesHtml}${(proj.gallery || []).length ? `<h2>Site photos</h2>${proj.gallery.map(item => { const photo=typeof item==='string'?{src:item}:item; return photo?.src?`<figure><img src="/${escapeHtml(photo.src.replace(/^\/+/,''))}" alt="${escapeHtml(photo.alt||photo.caption||proj.title)}" loading="lazy" decoding="async">${photo.caption?`<figcaption>${escapeHtml(photo.caption)}</figcaption>`:''}</figure>`:''; }).join('')}`:''}`;
       }
       const sp = (content.servicePages || []).find((p) => route === `/services/${p.slug}`);
       if (sp) {

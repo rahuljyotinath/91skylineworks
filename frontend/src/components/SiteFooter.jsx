@@ -13,7 +13,7 @@ export default function SiteFooter({ content }) {
           {company?.logo ? (
             <picture>
               <source srcSet={company.logo.replace(/\.png$/i, '.webp')} type="image/webp" />
-              <img src={company.logo} alt={company.name} className="site-footer-logo" width={140} height={48} />
+              <img src={company.logo} alt={company.name} className="site-footer-logo" width={164} height={50} />
             </picture>
           ) : (
             <strong>{company?.name}</strong>

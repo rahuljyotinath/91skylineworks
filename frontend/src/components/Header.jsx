@@ -179,7 +179,7 @@ export default function Header({ content, locale = 'en' }) {
           {content.company?.logo ? (
             <picture>
               <source srcSet={content.company.logo.replace(/\.png$/i, '.webp')} type="image/webp" />
-              <img src={content.company.logo} alt={content.company.name} className="brand-logo" width={141} height={47} />
+              <img src={content.company.logo} alt={content.company.name} className="brand-logo" width={164} height={50} />
             </picture>
           ) : (
             <>
