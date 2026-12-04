@@ -3,6 +3,7 @@
  * Generates robots.txt, sitemap.xml, llms.txt, .well-known/ard.json, static route HTML, and injects SEO into dist/index.html
  */
 import fs from 'fs';
+import {enrichSiteContent,engineeringSections} from '../frontend/src/lib/siteEnhancements.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { fetchNeEarthquakes, formatEventTime } from './lib/fetch-earthquakes.mjs';
@@ -16,7 +17,7 @@ const criticalCssPath = path.join(root, 'frontend/src/styles/critical.css');
 const siteUrl = 'https://91skylineworks.com';
 const ogImage = `${siteUrl}/images/logo.png`;
 
-const contentEn = JSON.parse(fs.readFileSync(contentPath, 'utf8'));
+const contentEn = enrichSiteContent(JSON.parse(fs.readFileSync(contentPath, 'utf8')));
 const assameseEnabled = process.env.ASSAMESE_ENABLED === '1' || process.env.ASSAMESE_ENABLED === 'true';
 const contentAs = assameseEnabled && fs.existsSync(contentAsPath)
   ? JSON.parse(fs.readFileSync(contentAsPath, 'utf8'))
@@ -43,6 +44,8 @@ function buildRoutesFromContent(source) {
     ...(source.projects || []).map((p) => `/portfolio/${p.slug}`),
     ...(source.localLandings || []).map((l) => `/guwahati/${l.slug}`),
     '/about',
+    '/estimate',
+    '/engineering',
     '/earthquakes',
     '/education',
     '/analyzer',
@@ -152,6 +155,8 @@ function buildStaticFooterNav() {
         <li><a href="${localizedHref('/earthquakes')}">Earthquakes near Guwahati</a></li>
         <li><a href="${localizedHref('/education')}">Education</a></li>
         <li><a href="${localizedHref('/about')}">About</a></li>
+        <li><a href="${localizedHref('/estimate')}">Repair cost estimator</a></li>
+        <li><a href="${localizedHref('/engineering')}">Engineering &amp; diagnostics</a></li>
         <li><a href="${localizedHref('/contact')}">Contact</a></li>
       </ul>
     </nav>`;
@@ -358,7 +363,11 @@ function routeMeta(route) {
       description: truncateMetaDescription(localLanding.intro),
     };
   }
+  const project = (content.projects || []).find(p => route === '/portfolio/'+p.slug);
+  if (project) return { title: buildPageTitle(project.title), description: truncateMetaDescription(project.scope || project.title) };
   const map = {
+    '/estimate': {title:'Building repair cost estimator | Guwahati',description:'Estimate indicative concrete terrace waterproofing costs in Guwahati and request a site-specific inspection.'},
+    '/engineering': {title:'Engineering & diagnostics | 91SkylineWorks',description:'Learn how building defects are investigated, when testing may help and what a written repair plan should cover.'},
     '/': { title: base.title, description: truncateMetaDescription(base.description) },
     '/problems': {
       title: 'Building Problems — Leaks, Cracks & Damp | Guwahati',
@@ -423,6 +432,8 @@ function routeMeta(route) {
 
 function buildRouteBody(route) {
   switch (route) {
+    case '/estimate': return '<h1>Building repair cost estimator</h1><p>Standard RCC terrace waterproofing in Guwahati: indicative ₹80–150 per sq ft, subject to inspection. Other defects require assessment before pricing.</p><p><a href="/contact#inspection-form">Request inspection</a></p>';
+    case '/engineering': return '<h1>Engineering &amp; diagnostics</h1>'+engineeringSections.map(([t,b])=>'<h2>'+escapeHtml(t)+'</h2><p>'+escapeHtml(b)+'</p>').join('');
     case '/':
       return buildHomeBody();
     case '/services':
@@ -814,7 +825,8 @@ function buildGtmBody(gtmId) {
 
 function buildContentBootstrap() {
   const enJson = JSON.stringify(contentEn).replace(/</g, '\\u003c');
-  let out = `<script>window.__CONTENT__=${enJson}</script>`;
+  const metadata = Object.fromEntries(buildRoutesFromContent(content).map(route => [publicRoute(route), {...routeMeta(route),canonical:canonicalForPath(publicRoute(route))}]));
+  let out = `<script>window.__CONTENT__=${enJson};window.__ROUTE_META__=${JSON.stringify(metadata).replace(/</g,'\\u003c')}</script>`;
   if (contentAs) {
     const asJson = JSON.stringify(contentAs).replace(/</g, '\\u003c');
     out += `\n    <script>window.__CONTENT_AS__=${asJson}</script>`;

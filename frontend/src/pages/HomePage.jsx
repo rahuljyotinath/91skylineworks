@@ -30,6 +30,8 @@ export default function HomePage() {
         <div className="wrap">
           <p className="local-seo-links-label">Popular in Guwahati</p>
           <ul>
+            <li><LocalizedLink to="/estimate">Estimate repair costs</LocalizedLink></li>
+            <li><LocalizedLink to="/engineering">Engineering &amp; diagnostics</LocalizedLink></li>
             <li>
               <LocalizedLink to="/guwahati/waterproofing">Waterproofing in Guwahati</LocalizedLink>
             </li>

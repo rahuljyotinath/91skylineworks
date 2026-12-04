@@ -5,6 +5,8 @@ import HomePage from './pages/HomePage';
 import LocalizedNavigate from './components/LocalizedNavigate';
 import { ASSAMESE_ENABLED, stripLocalePrefix } from './lib/i18n';
 
+const EstimatePage = lazy(() => import('./pages/EstimatePage'));
+const EngineeringPage = lazy(() => import('./pages/EngineeringPage'));
 const PortfolioPage = lazy(() => import('./pages/PortfolioPage'));
 const ProjectDetailPage = lazy(() => import('./pages/ProjectDetailPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
@@ -34,7 +36,10 @@ function AssameseRedirect() {
 
 function siteRouteElements() {
   return [
-    <Route key="home" index element={<HomePage />} />,
+    <Route key="home" index element={<HomePage />} />
+    <Route key="estimate" path="estimate" element={<EstimatePage />} />
+    <Route key="engineering" path="engineering" element={<EngineeringPage />} />
+    <Route key="not-found" path="*" element={<section className="hub-page"><div className="wrap"><h1>Page not found</h1><a href="/">Return to homepage</a></div></section>} />,
     <Route key="problems" path="problems" element={<ProblemsIndexPage />} />,
     <Route key="problem" path="problems/:slug" element={<ProblemPage />} />,
     <Route key="industries" path="industries/*" element={<LocalizedNavigate to="/services" replace />} />,

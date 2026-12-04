@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import {enrichSiteContent} from '../lib/siteEnhancements';
 import { contentApiUrl, contentBootstrapKey } from '../lib/i18n';
 
 function readBootstrap(locale) {
@@ -27,9 +28,7 @@ export default function useContent(locale = 'en') {
         return r.json();
       })
       .then((data) => {
-        setContent(data);
-        const desc = document.querySelector('meta[name="description"]');
-        if (desc && data.meta?.description) desc.setAttribute('content', data.meta.description);
+        setContent(enrichSiteContent(data,locale));
         document.documentElement.lang = locale === 'as' ? 'as' : 'en';
       })
       .catch((err) => {

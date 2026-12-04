@@ -23,6 +23,9 @@ export default function SiteFooter({ content }) {
         <div>
           <p className="site-footer-label">Guwahati services</p>
           <ul>
+            <li><LocalizedLink to="/estimate">Repair cost estimator</LocalizedLink></li>
+            <li><LocalizedLink to="/engineering">Engineering &amp; diagnostics</LocalizedLink></li>
+            {(content.localLandings || []).filter(l=>!["waterproofing","building-crack-repair"].includes(l.slug)).map(l=><li key={l.slug}><LocalizedLink to={"/guwahati/"+l.slug}>{l.headline}</LocalizedLink></li>)}
             <li>
               <LocalizedLink to="/guwahati/waterproofing">Waterproofing in Guwahati</LocalizedLink>
             </li>

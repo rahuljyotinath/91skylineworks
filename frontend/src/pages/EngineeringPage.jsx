@@ -1,0 +1,6 @@
+import {useOutletContext} from 'react-router-dom';
+import {engineeringSections} from '../lib/siteEnhancements';
+import DiagnosisPackSection from '../components/DiagnosisPackSection';
+import LocalizedLink from '../components/LocalizedLink';
+import usePageTitle from '../hooks/usePageTitle';
+export default function EngineeringPage(){const {content}=useOutletContext();usePageTitle('Engineering & diagnostics');return <section className="hub-page"><div className="wrap"><h1>Engineering &amp; diagnostics</h1><p className="service-intro">Diagnose the cause before selecting a repair. Understand the evidence, limits of testing and next steps.</p><div className="service-sections">{engineeringSections.map(([title,body])=><article className="service-block" key={title}><h2>{title}</h2><p>{body}</p></article>)}</div><DiagnosisPackSection pack={content.diagnosisPack} sla={content.inspectionSla}/><div className="service-cta-actions"><LocalizedLink className="btn btn--ghost" to="/services/ndt">Building strength testing</LocalizedLink><LocalizedLink className="btn btn--ghost" to="/about">Meet our team</LocalizedLink><LocalizedLink className="btn-conversion btn-conversion--inspection" to="/contact#inspection-form">Request inspection</LocalizedLink></div></div></section>;}
