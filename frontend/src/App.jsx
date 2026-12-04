@@ -36,7 +36,7 @@ function AssameseRedirect() {
 
 function siteRouteElements() {
   return [
-    <Route key="home" index element={<HomePage />} />
+    <Route key="home" index element={<HomePage />} />,
     <Route key="estimate" path="estimate" element={<EstimatePage />} />,
     <Route key="engineering" path="engineering" element={<EngineeringPage />} />,
     <Route key="not-found" path="*" element={<section className="hub-page"><div className="wrap"><h1>Page not found</h1><a href="/">Return to homepage</a></div></section>} />,
