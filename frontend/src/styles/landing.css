@@ -486,7 +486,7 @@ body.app-ready #hero-prerender {
 /* clients */
 .clients-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   gap: 1rem;
 }
 
@@ -520,7 +520,7 @@ body.app-ready #hero-prerender {
 /* backing */
 .backing-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 1.25rem;
 }
 
@@ -964,7 +964,7 @@ body.app-ready #hero-prerender {
 .problem-grid,
 .hub-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
   gap: 1.25rem;
 }
 
@@ -1013,7 +1013,7 @@ body.app-ready #hero-prerender {
 
 .doctor-points {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 1.5rem;
   margin-bottom: 2rem;
 }
@@ -1123,7 +1123,7 @@ body.app-ready #hero-prerender {
 .testimonials-grid {
   display: grid;
   gap: 1.25rem;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   margin-top: 1.5rem;
 }
 
@@ -1466,7 +1466,7 @@ body.app-ready #hero-prerender {
 .project-before-after {
   display: grid;
   gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   margin: 1.5rem 0;
 }
 
@@ -1482,4 +1482,15 @@ body.app-ready #hero-prerender {
 
 .portfolio-intro {
   padding-bottom: 0;
+}
+
+@media (max-width: 640px) {
+  .hero-landing .hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .hero-landing h1 { font-size: clamp(2rem, 9vw, 2.8rem); }
+  .hero-landing .hero-grid > *, .site-footer-grid > *, .services-bordered > *,
+  .stats-grid > *, .testimonials-grid > *, .project-detail-summary > *,
+  .project-detail-gallery-grid > *, .google-reviews-carousel > * { min-width: 0; }
+  .project-detail-summary, .project-detail-gallery-grid, .site-footer-grid,
+  .services-bordered, .process-grid { grid-template-columns: minmax(0, 1fr); }
+  .partner-badge { min-width: min(100%, 9rem); max-width: 100%; overflow-wrap: anywhere; }
 }
