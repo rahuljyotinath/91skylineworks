@@ -86,6 +86,8 @@ export default function Header({ content, locale = 'en' }) {
   const [toolsOpen, setToolsOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const headerRef = useRef(null);
+  const menuToggleRef = useRef(null);
   const toolsRef = useRef(null);
   const servicesRef = useRef(null);
   const moreRef = useRef(null);
@@ -100,6 +102,7 @@ export default function Header({ content, locale = 'en' }) {
   const servicesLabel = locale === 'as' ? 'সেৱাসমূহ' : 'Services';
   const moreLabel = locale === 'as' ? 'অধিক' : 'More';
   const menuLabel = locale === 'as' ? 'মেনু' : 'Menu';
+  const closeLabel = locale === 'as' ? 'বন্ধ কৰক' : 'Close';
   const inspectionTip = locale === 'as' ? 'বিনামূলীয়া ছাইট পৰিদৰ্শন বুক কৰক' : 'Book a free site inspection';
 
   useEffect(() => {
@@ -163,6 +166,35 @@ export default function Header({ content, locale = 'en' }) {
     return () => document.removeEventListener('mousedown', onPointerDown);
   }, [moreOpen]);
 
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const close = () => {
+      setMenuOpen(false);
+      setToolsOpen(false);
+      setServicesOpen(false);
+      setMoreOpen(false);
+    };
+    const onPointerDown = (event) => {
+      if (!headerRef.current?.contains(event.target)) close();
+    };
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        close();
+        menuToggleRef.current?.focus();
+      }
+    };
+    const desktop = window.matchMedia('(min-width: 1101px)');
+    const onResize = () => { if (desktop.matches) close(); };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    desktop.addEventListener('change', onResize);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+      desktop.removeEventListener('change', onResize);
+    };
+  }, [menuOpen]);
+
   if (!content) return null;
 
   const closeMenu = () => {
@@ -173,7 +205,7 @@ export default function Header({ content, locale = 'en' }) {
   };
 
   return (
-    <header className={`site-header ${scrolled ? 'scrolled' : ''}`}>
+    <header ref={headerRef} className={`site-header ${scrolled ? 'scrolled' : ''} ${menuOpen ? 'menu-open' : ''}`}>
       <div className="wrap nav-inner">
         <LocalizedLink className="brand" to="/" onClick={closeMenu}>
           {content.company?.logo ? (
@@ -188,7 +220,7 @@ export default function Header({ content, locale = 'en' }) {
             </>
           )}
         </LocalizedLink>
-        <nav className={`nav-links ${menuOpen ? 'open' : ''}`}>
+        <nav id="site-navigation" aria-label={menuLabel} className={`nav-links ${menuOpen ? 'open' : ''}`}>
           {primary.flatMap((item) => {
             const links = [
               <LocalizedLink key={item.href} to={item.href} onClick={closeMenu}>
@@ -227,6 +259,15 @@ export default function Header({ content, locale = 'en' }) {
             dropdownRef={moreRef}
             onClose={closeMenu}
           />
+          <div className="mobile-nav-actions">
+            <LocalizedLink className="btn-conversion btn-conversion--inspection" to="/contact#inspection-form" onClick={closeMenu}>
+              <InspectionIcon /> {inspectionTip}
+            </LocalizedLink>
+            <div className="mobile-nav-secondary">
+              <LanguageSwitcher />
+              <HeaderWhatsAppLink contact={content.contact} />
+            </div>
+          </div>
         </nav>
         <div className="nav-cta-wrap">
           <LanguageSwitcher />
@@ -242,12 +283,17 @@ export default function Header({ content, locale = 'en' }) {
           </NavIconTooltip>
           <button
             type="button"
+            ref={menuToggleRef}
             className="menu-toggle"
-            aria-label={menuLabel}
+            aria-label={menuOpen ? closeLabel : menuLabel}
+            aria-controls="site-navigation"
             aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((o) => !o)}
+            onClick={() => menuOpen ? closeMenu() : setMenuOpen(true)}
           >
-            {menuLabel}
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              {menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M3 6h18M3 12h18M3 18h18" />}
+            </svg>
+            <span>{menuOpen ? closeLabel : menuLabel}</span>
           </button>
         </div>
       </div>
