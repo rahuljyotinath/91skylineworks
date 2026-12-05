@@ -15,7 +15,8 @@
   border: 0;
 }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; overflow-x: clip; }
+#root, main { min-width: 0; max-width: 100%; }
 
 body {
   background: var(--bg);
@@ -213,4 +214,20 @@ section { padding-block: clamp(4.5rem, 9vw, 8rem); position: relative; }
   body { font-size: 16px; }
   .sticky-footer-inner { flex-direction: column !important; align-items: stretch !important; gap: .5rem; }
   .sticky-footer-status { font-size: .62rem !important; }
+}
+
+/* Keep narrow viewports intrinsically sized, rather than clipping content. */
+@media (max-width: 640px) {
+  :root { --pad: clamp(.875rem, 4vw, 1.25rem); }
+  .wrap { width: 100%; min-width: 0; }
+  main .wrap, main section { overflow-wrap: anywhere; }
+  .hero-grid > *, .about-grid > *, .contact-grid > *, .projects-grid > * { min-width: 0; }
+  .hero-grid, .about-grid, .contact-grid, .projects-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .form { padding: clamp(.75rem, 4vw, 1.25rem); min-width: 0; }
+  .field input, .field select, .field textarea { min-width: 0; max-width: 100%; }
+  .btn, .btn-conversion { max-width: 100%; white-space: normal; }
+  .btn svg, .btn-conversion svg { flex-shrink: 0; }
+  .crow { flex-wrap: wrap; }
+  .crow .v { min-width: 0; overflow-wrap: anywhere; }
+  .conversion-sticky .icon-tooltip::before, .conversion-sticky .icon-tooltip::after { display: none; }
 }
