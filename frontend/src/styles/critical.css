@@ -35,6 +35,8 @@
   margin: 0;
   padding: 0;
 }
+html { overflow-x: clip; }
+#root, main { min-width: 0; max-width: 100%; }
 body {
   background: var(--bg);
   color: var(--text);
@@ -182,4 +184,11 @@ body.app-ready #hero-prerender {
   .stats-band .stats-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+}
+@media (max-width: 640px) {
+  :root { --pad: clamp(.875rem, 4vw, 1.25rem); }
+  .wrap { width: 100%; min-width: 0; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .hero-grid > * { min-width: 0; overflow-wrap: anywhere; }
+  .hero-landing h1, .hero-prerender .hero-headline { font-size: clamp(2rem, 9vw, 2.8rem); }
 }
