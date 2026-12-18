@@ -183,7 +183,7 @@ export default function VisionScanner({ contact }) {
   };
 
   return (
-    <section id="analyzer">
+    <section id="analyzer" data-clarity-mask="True">
       <div className="wrap">
         <SectionReveal className="section-head">
           <span className="eyebrow">Multi-Modal Analyzer</span>

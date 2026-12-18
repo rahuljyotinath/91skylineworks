@@ -21,7 +21,7 @@ export default function FormSuccessModal({ open, message, onClose }) {
   if (!open) return null;
 
   return (
-    <div className="form-success-backdrop" onClick={onClose} role="presentation">
+    <div data-clarity-mask="True" className="form-success-backdrop" onClick={onClose} role="presentation">
       <div
         className="form-success-modal panel"
         role="dialog"

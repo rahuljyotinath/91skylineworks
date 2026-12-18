@@ -17,7 +17,7 @@ export default function MediaUploadField({ files, onChange, label = 'Photos or v
   };
 
   return (
-    <div className="field media-upload-field">
+    <div className="field media-upload-field" data-clarity-mask="True">
       <label htmlFor={inputId}>{label}</label>
       <input
         ref={inputRef}

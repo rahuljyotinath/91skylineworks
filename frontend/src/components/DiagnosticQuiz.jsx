@@ -71,7 +71,7 @@ export default function DiagnosticQuiz({ contact }) {
   };
 
   return (
-    <section id="quiz">
+    <section id="quiz" data-clarity-mask="True">
       <div className="wrap">
         <SectionReveal className="section-head">
           <span className="eyebrow">Self-Diagnostic Wizard</span>

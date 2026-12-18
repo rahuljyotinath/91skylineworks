@@ -107,7 +107,7 @@ export default function ContactArray({ contact, serviceCategories, navServices }
           </div>
         </SectionReveal>
         <SectionReveal>
-          <form className="form panel" onSubmit={handleSubmit}>
+          <form data-clarity-mask="True" className="form panel" onSubmit={handleSubmit}>
             <div className="field">
               <label htmlFor="f-name">Your name</label>
               <input

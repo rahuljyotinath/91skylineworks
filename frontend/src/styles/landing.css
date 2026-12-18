@@ -1326,6 +1326,18 @@ body.app-ready #hero-prerender {
   font-weight: 600;
 }
 
+.site-footer-cookie-settings {
+  display: block;
+  margin-top: .7rem;
+  border: 0;
+  padding: .25rem 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .consent-banner {
   position: fixed;
   inset: auto 0 0 0;
