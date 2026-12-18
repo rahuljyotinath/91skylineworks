@@ -5,6 +5,9 @@ import './styles/global.css';
 import './styles/landing.css';
 import './styles/conversion-cta.css';
 import App from './App.jsx';
+import { initClarity } from './utils/clarity';
+
+initClarity();
 
 const MONO_FACE_ID = 'deferred-mono-font';
 

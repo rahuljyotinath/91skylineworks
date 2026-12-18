@@ -1,4 +1,5 @@
 import LocalizedLink from './LocalizedLink';
+import { OPEN_CONSENT_EVENT } from '../utils/clarity';
 
 export default function SiteFooter({ content }) {
   if (!content) return null;
@@ -80,6 +81,7 @@ export default function SiteFooter({ content }) {
       </div>
       <div className="wrap site-footer-legal">
         <span>{footer?.legal}</span>
+        <button type="button" className="site-footer-cookie-settings" onClick={() => window.dispatchEvent(new Event(OPEN_CONSENT_EVENT))}>Cookie preferences</button>
       </div>
     </footer>
   );

@@ -11,6 +11,9 @@ if [[ "${CI:-}" == "true" ]]; then
   fi
 fi
 
+echo "[ci] analytics consent tests..."
+node --test frontend/src/utils/clarity.test.mjs
+
 echo "[ci] frontend build..."
 export VITE_GTM_ID="${VITE_GTM_ID:-}"
 export VITE_CF_BEACON_TOKEN="${VITE_CF_BEACON_TOKEN:-}"
