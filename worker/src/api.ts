@@ -1,6 +1,7 @@
 import type { Context } from 'hono';
 import { Hono } from 'hono';
 import { fetchEarthquakes } from './lib/earthquakes';
+import { forwardToAdmin, toAdminLead } from './lib/adminLead.js';
 import { sendLeadEmail } from './lib/mail';
 import {
   allowedHostnamesFromEnv,
@@ -13,6 +14,7 @@ import { analyzeImage, clientIp, json, sanitizeString } from './lib/util';
 export type Env = {
   DB: D1Database;
   UPLOADS?: R2Bucket;
+  ADMIN_LEADS?: { createLead(lead: ReturnType<typeof toAdminLead>): Promise<unknown> };
   RESEND_API_KEY: string;
   TURNSTILE_SECRET_KEY?: string;
   TURNSTILE_HOSTNAMES?: string;
@@ -313,16 +315,23 @@ async function handleLeadPost(c: Context<{ Bindings: Env }>) {
   const metadataJson = JSON.stringify(metadataPayload);
   const dbPhone = phone || email || 'not-provided';
 
+  let websiteLeadId = 0;
   try {
-    await c.env.DB.prepare(
+    const saved = await c.env.DB.prepare(
       'INSERT INTO leads (name, phone, locality, source, metadata) VALUES (?, ?, ?, ?, ?)',
     )
       .bind(name, dbPhone, locality || null, source, metadataJson)
       .run();
+    websiteLeadId = saved.meta.last_row_id;
   } catch {
     if(privateKeys.length) await c.env.UPLOADS?.delete(privateKeys).catch(()=>{});
     return json({ error: 'Lead submission failed' }, 500);
   }
+
+  c.executionCtx.waitUntil(forwardToAdmin(c.env.ADMIN_LEADS, toAdminLead({
+    websiteLeadId, name, phone, email, locality, source, message, metadata,
+    fileCount: attachments.length + privateKeys.length,
+  })));
 
   let emailSent = false;
   try {

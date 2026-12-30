@@ -51,34 +51,9 @@ Already pushed in site bootstrap + `ConsentBanner.jsx`. In GTM:
 
 - Trigger: same as GA4 (after consent)
 
-### Click events (data attributes)
+### Lead and contact events
 
-Site uses `data-track` on links:
-
-| Attribute | GA4 event |
-|-----------|-----------|
-| `click_phone` | click_phone |
-| `click_email` | click_email |
-| `click_whatsapp` | click_whatsapp |
-
-GTM setup:
-
-1. Trigger: **Click - All Elements** → `Click Element` matches CSS selector `[data-track]`
-2. Variable: **Data Layer Variable** or read `{{Click Element}}.dataset.track`
-3. Tag: GA4 Event — event name = value of `data-track`
-
-### Form conversions (dataLayer)
-
-React pushes on success:
-
-```js
-{ event: 'generate_lead', form_name: 'inspection' | 'contact' | 'assessment' | 'analyzer' }
-```
-
-GTM:
-
-1. Trigger: Custom Event → `generate_lead`
-2. Tag: GA4 Event `generate_lead` with parameter `form_name`
+The site sends `generate_lead`, `click_phone`, `click_whatsapp` and `click_email` straight to GA4 after consent (`frontend/src/utils/analytics.js`). **Do not add GTM tags for these events**, or each one will be counted twice. In GA4, mark all four as key events.
 
 ### SPA page views
 
