@@ -12,7 +12,7 @@ if [[ "${CI:-}" == "true" ]]; then
 fi
 
 echo "[ci] analytics consent tests..."
-node --test frontend/src/utils/clarity.test.mjs
+node --test frontend/src/utils/clarity.test.mjs frontend/src/utils/analytics.test.mjs worker/src/lib/adminLead.test.mjs
 
 echo "[ci] frontend build..."
 export VITE_GTM_ID="${VITE_GTM_ID:-}"

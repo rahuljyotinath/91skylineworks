@@ -33,6 +33,12 @@ database_id = "4942c1bb-7c9c-4545-b33f-13288d64bd68"
 binding = "UPLOADS"
 bucket_name = "skylineworks-uploads"
 
+# Website leads go straight into the admin app. skyline-app must be deployed with this entrypoint first.
+[[services]]
+binding = "ADMIN_LEADS"
+service = "skyline-app"
+entrypoint = "WebsiteLeadIntake"
+
 [vars]
 MAIL_TO = "contact@91skylineworks.com"
 MAIL_FROM = "website@91skylineworks.com"
